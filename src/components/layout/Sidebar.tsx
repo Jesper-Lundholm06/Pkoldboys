@@ -78,6 +78,11 @@ export default function Sidebar({ isOpen, onNavigate }: SidebarProps) {
             </NavLink>
           </li>
           <li>
+            <NavLink to="/kalender" className={navLinkClass} onClick={onNavigate}>
+              Kalender
+            </NavLink>
+          </li>
+          <li>
             <a
               href="https://fixbowlingcenter.se/scoring/"
               target="_blank"

@@ -7,6 +7,8 @@ import { normalizeTime } from '../../lib/formatTime'
 import { tagColorClass } from './tagColors'
 import CalendarEventForm from './CalendarEventForm'
 import CalendarEventModal from './CalendarEventModal'
+import InfoEventForm from './InfoEventForm'
+import type { InfoEvent } from '../../data/infoEvents'
 
 export type CalendarEvent = {
   id: number
@@ -16,6 +18,22 @@ export type CalendarEvent = {
   end_time: string | null
   location: string | null
   tag: string | null
+}
+
+// Which table the calendar reads/writes. "calendar_events" (Våra aktiviteter) has
+// end time, location and category tags; "info_events" (Kalender) is free text:
+// title + optional start time + optional description, no tags.
+export type CalendarSource = 'calendar_events' | 'info_events'
+
+type AnyEvent = CalendarEvent | InfoEvent
+
+// Source-specific optional fields, so the shared agenda rendering below can show
+// whichever exist and simply omit the rest.
+function eventDetails(event: AnyEvent) {
+  if ('tag' in event) {
+    return { endTime: event.end_time, location: event.location, tag: event.tag, description: null }
+  }
+  return { endTime: null, location: null, tag: null, description: event.description }
 }
 
 type AgendaRow =
@@ -84,20 +102,24 @@ function dayNumberClass(weekday: number) {
   return weekday === 0 ? 'text-red-600' : 'text-primary'
 }
 
-export default function Calendar() {
+type CalendarProps = {
+  source?: CalendarSource
+}
+
+export default function Calendar({ source = 'calendar_events' }: CalendarProps) {
   const { isAdmin } = useAuth()
 
   const [cursor, setCursor] = useState(() => {
     const now = new Date()
     return { year: now.getFullYear(), month: now.getMonth() }
   })
-  const [events, setEvents] = useState<CalendarEvent[] | null>(null)
+  const [events, setEvents] = useState<AnyEvent[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   // undefined = modal closed, null = modal open in create mode, an event = modal open
   // in edit mode for that event.
-  const [modalEvent, setModalEvent] = useState<CalendarEvent | null | undefined>(
+  const [modalEvent, setModalEvent] = useState<AnyEvent | null | undefined>(
     undefined,
   )
   const [actionError, setActionError] = useState<string | null>(null)
@@ -116,7 +138,7 @@ export default function Calendar() {
     const lastDay = dateKey(cursor.year, cursor.month, daysInMonth)
 
     supabase
-      .from('calendar_events')
+      .from(source)
       .select('*')
       .gte('event_date', firstDay)
       .lte('event_date', lastDay)
@@ -124,31 +146,31 @@ export default function Calendar() {
       .then(({ data, error }) => {
         if (cancelled) return
         if (error) {
-          console.error('Failed to fetch "calendar_events":', error)
+          console.error(`Failed to fetch "${source}":`, error)
           setError(error.message)
           return
         }
-        setEvents(data as CalendarEvent[])
+        setEvents(data as AnyEvent[])
       })
 
     return () => {
       cancelled = true
     }
-  }, [cursor.year, cursor.month, reloadKey])
+  }, [source, cursor.year, cursor.month, reloadKey])
 
   function handleSaved() {
     setModalEvent(undefined)
     refreshEvents()
   }
 
-  async function handleDelete(id: number) {
+  async function handleDelete(id: number | string) {
     if (!window.confirm('Ta bort händelsen?')) {
       return
     }
 
     setActionError(null)
     const { error: deleteError } = await supabase
-      .from('calendar_events')
+      .from(source)
       .delete()
       .eq('id', id)
 
@@ -188,7 +210,7 @@ export default function Calendar() {
     }),
   )
 
-  const eventsByDay = new Map<number, CalendarEvent[]>()
+  const eventsByDay = new Map<number, AnyEvent[]>()
   if (events) {
     for (const event of events) {
       const day = Number(event.event_date.slice(8, 10))
@@ -318,11 +340,12 @@ export default function Calendar() {
                   {dayEvents.length > 0 && (
                     <ul className="flex min-w-0 flex-1 flex-col gap-3 py-0.5">
                       {dayEvents.map((event) => {
+                        const details = eventDetails(event)
                         const startTime = event.start_time
                           ? normalizeTime(event.start_time)
                           : ''
-                        const endTime = event.end_time
-                          ? normalizeTime(event.end_time)
+                        const endTime = details.endTime
+                          ? normalizeTime(details.endTime)
                           : ''
 
                         return (
@@ -349,17 +372,22 @@ export default function Calendar() {
                                 <p className="text-lg font-bold text-text">
                                   {event.title}
                                 </p>
-                                {event.tag && (
+                                {details.tag && (
                                   <span
-                                    className={`rounded-full px-3 py-0.5 text-sm font-semibold ${tagColorClass(event.tag)}`}
+                                    className={`rounded-full px-3 py-0.5 text-sm font-semibold ${tagColorClass(details.tag)}`}
                                   >
-                                    {event.tag}
+                                    {details.tag}
                                   </span>
                                 )}
                               </div>
-                              {event.location && (
+                              {details.location && (
                                 <p className="mt-1 text-base text-gray-500">
-                                  {event.location}
+                                  {details.location}
+                                </p>
+                              )}
+                              {details.description && (
+                                <p className="mt-1 whitespace-pre-line text-base text-gray-500">
+                                  {details.description}
                                 </p>
                               )}
                               {isAdmin && (
@@ -398,12 +426,22 @@ export default function Calendar() {
           title={modalEvent ? 'Ändra händelse' : 'Ny händelse'}
           onClose={() => setModalEvent(undefined)}
         >
-          <CalendarEventForm
-            key={modalEvent?.id ?? 'new'}
-            event={modalEvent}
-            onSaved={handleSaved}
-            onCancel={() => setModalEvent(undefined)}
-          />
+          {/* modalEvent always comes from this calendar's own source, so the casts hold. */}
+          {source === 'info_events' ? (
+            <InfoEventForm
+              key={modalEvent?.id ?? 'new'}
+              event={modalEvent as InfoEvent | null}
+              onSaved={handleSaved}
+              onCancel={() => setModalEvent(undefined)}
+            />
+          ) : (
+            <CalendarEventForm
+              key={modalEvent?.id ?? 'new'}
+              event={modalEvent as CalendarEvent | null}
+              onSaved={handleSaved}
+              onCancel={() => setModalEvent(undefined)}
+            />
+          )}
         </CalendarEventModal>
       )}
     </div>
