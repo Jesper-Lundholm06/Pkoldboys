@@ -98,8 +98,8 @@ export default function Sidebar({ isOpen, onNavigate }: SidebarProps) {
             </NavLink>
           </li>
           <li>
-            <NavLink to="/ovrigt" className={navLinkClass} onClick={onNavigate}>
-              Övrigt
+            <NavLink to="/styrelse" className={navLinkClass} onClick={onNavigate}>
+              Styrelse
             </NavLink>
           </li>
           <li>

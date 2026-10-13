@@ -4,18 +4,23 @@ import { supabase } from '../../lib/supabase'
 import { buttonClass } from '../ui/buttonStyles'
 import StateMessage from '../ui/StateMessage'
 import type { Contact } from '../../data/contacts'
+import { CONTACT_TABLE_LABELS } from './contactTables'
+import type { ContactTable } from './contactTables'
 
 type ContactFormProps = {
+  // Which table to write to (contacts or board_members).
+  table: ContactTable
   // undefined/null = create mode, a contact = edit mode (pre-filled).
   contact?: Contact | null
   onSaved: (mode: 'created' | 'updated') => void
   onCancel: () => void
 }
 
-// Create/edit form for contacts, used by the inline admin controls on the Kontakt page.
+// Create/edit form for contact-shaped rows, used by ContactCards (Kontakt + Styrelse).
 // Pass a changing `key` (e.g. keyed on contact id) from the caller when switching which
 // contact is being edited, so this component remounts with fresh initial field values.
-export default function ContactForm({ contact, onSaved, onCancel }: ContactFormProps) {
+export default function ContactForm({ table, contact, onSaved, onCancel }: ContactFormProps) {
+  const labels = CONTACT_TABLE_LABELS[table]
   const [name, setName] = useState(contact?.name ?? '')
   const [role, setRole] = useState(contact?.role ?? '')
   const [phone, setPhone] = useState(contact?.phone ?? '')
@@ -41,12 +46,12 @@ export default function ContactForm({ contact, onSaved, onCancel }: ContactFormP
     }
 
     if (editingId) {
-      const { error } = await supabase.from('contacts').update(values).eq('id', editingId)
+      const { error } = await supabase.from(table).update(values).eq('id', editingId)
 
       setSaving(false)
 
       if (error) {
-        setSaveError('Kunde inte uppdatera kontakten just nu.')
+        setSaveError(labels.updateError)
         return
       }
 
@@ -54,12 +59,12 @@ export default function ContactForm({ contact, onSaved, onCancel }: ContactFormP
       return
     }
 
-    const { error } = await supabase.from('contacts').insert(values)
+    const { error } = await supabase.from(table).insert(values)
 
     setSaving(false)
 
     if (error) {
-      setSaveError('Kunde inte spara kontakten just nu.')
+      setSaveError(labels.saveError)
       return
     }
 
@@ -142,8 +147,8 @@ export default function ContactForm({ contact, onSaved, onCancel }: ContactFormP
               ? 'Uppdaterar…'
               : 'Sparar…'
             : editingId
-              ? 'Uppdatera kontakt'
-              : 'Spara kontakt'}
+              ? labels.updateButton
+              : labels.saveButton}
         </button>
 
         {editingId && (

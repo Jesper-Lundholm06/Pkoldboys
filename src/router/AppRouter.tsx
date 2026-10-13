@@ -6,7 +6,7 @@ import Tavlingar from '../pages/Tavlingar'
 import VaraAktiviteter from '../pages/VaraAktiviteter'
 import Bilder from '../pages/Bilder'
 import Dokument from '../pages/Dokument'
-import Ovrigt from '../pages/Ovrigt'
+import Styrelse from '../pages/Styrelse'
 import Kontakt from '../pages/Kontakt'
 import LoggaIn from '../pages/LoggaIn'
 import Medlem from '../pages/Medlem'
@@ -22,7 +22,7 @@ export default function AppRouter() {
           <Route path="/vara-aktiviteter" element={<VaraAktiviteter />} />
           <Route path="/bilder" element={<Bilder />} />
           <Route path="/dokument" element={<Dokument />} />
-          <Route path="/ovrigt" element={<Ovrigt />} />
+          <Route path="/styrelse" element={<Styrelse />} />
           <Route path="/kontakt" element={<Kontakt />} />
           <Route path="/logga-in" element={<LoggaIn />} />
           <Route
