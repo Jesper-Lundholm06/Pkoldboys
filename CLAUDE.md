@@ -46,8 +46,8 @@ generiska (styrda av `table`/`source`) vid framtida ändringar.
 ## Mappstruktur
 ```
 src/
-  assets/       logo.jpg (bred banner 1023×432), affish.png (tävlingsaffisch,
-                OBS stavning utan "c" — filnamnet gavs så av användaren)
+  assets/       logo.jpg (bred banner 1023×432), Kanalslaget_2027.png
+                (tävlingsaffisch på Tävlingar)
   components/
     layout/     Layout.tsx, Sidebar.tsx (klickbar logga → "/", villkorlig
                 auth-nav), Footer.tsx (kontakt-mailto + copyright)
