@@ -33,6 +33,15 @@ Kända TODO (SQL-tabellen är inte körd i databasen än).
 Steg 17 (tillägg): redigerbara enskilda textblock — tabellen `site_content`
 (key/value) + generisk `EditableText`-komponent. Används live för `intro` på
 Home; raden `contact` finns redan i databasen, redo för kommande kontaktsida.
+Tillägg därefter: "Styrelse" (/styrelse, ersatte den tomma "Övrigt"-fliken)
+listar `board_members` som kort med inline admin-CRUD, samma mönster som
+Kontakt (`contacts`). "Kalender" (/kalender) är en ANDRA, fristående, publik
+månads-/agendakalender mot `info_events` (fritext: datum, valfri tid, rubrik,
+valfri beskrivning — inga tävlingstaggar). Ursprungliga kalendern på "Våra
+aktiviteter" läser fortfarande `calendar_events` och är oförändrad.
+⚠️ Delade komponenter: `ContactCards`/`ContactForm` (Kontakt + Styrelse) och
+`Calendar` (Våra aktiviteter + Kalender) används på flera sidor — håll dem
+generiska (styrda av `table`/`source`) vid framtida ändringar.
 
 ## Mappstruktur
 ```
@@ -70,6 +79,24 @@ src/
                  länksyntax) + hjälptext om `[text](länk)`; sparar med
                  `upsert` (key, value, updated_at) — skrivskydd via RLS.
                  Icke-admin ser aldrig någon kontroll.
+    contacts/    DELAD av Kontakt + Styrelse. ContactCards.tsx (prop `table`:
+                 `'contacts'|'board_members'`) — hämtar raderna sorterat på
+                 `sort_order` sedan `created_at`, kort i 2 kolumner (staplat på
+                 mobil): namn, ev. roll, `tel:`-länk (href bara siffror/`+`,
+                 synlig text som lagrad) + `mailto:`-länk med inline SVG-
+                 ikoner. Admin: "+ Ny …" (primärknapp), per kort "Ändra"/"Ta
+                 bort" (bekräftelse), formulär i delade `CalendarEventModal`.
+                 ContactForm.tsx (samma `table`-prop; namn krävs, roll/telefon/
+                 e-post/sorteringsordning valfria, tomma → null).
+                 contactTables.ts = svenska texter per tabell.
+    calendar/    Calendar.tsx — DELAD månads-/agendavy (alla dagar, veckonr,
+                 helgtoning, idag-markering, månadsnavigering). Prop `source`:
+                 `'calendar_events'` (default, Våra aktiviteter — sluttid,
+                 plats, färgtaggar, CalendarEventForm) eller `'info_events'`
+                 (Kalender — rubrik, valfri starttid, valfri beskrivning, inga
+                 taggar, InfoEventForm). Händelser inom en dag sorteras på
+                 starttid, tidlösa sist. CalendarEventModal.tsx = den delade
+                 admin-modalen som alla inline-CRUD-funktioner återanvänder.
   context/      AuthContext.tsx (useAuth: session/user/loading/isAdmin/signIn/
                 signOut — rörs ALDRIG i designsteg),
                 ToastContext.tsx (useToast — se Designtokens)
@@ -79,10 +106,15 @@ src/
                 (Riksserien + matcher, båda i `.card`), Bilder (bucket
                 "gallery", per album, klick öppnar Lightbox — INGEN separat
                 route/ny flik längre), Dokument (bucket "documents", per
-                kategori), Ovrigt (platshållare), LoggaIn (/logga-in),
+                kategori), Kalender (/kalender, `<Calendar
+                source="info_events">`), Styrelse (/styrelse, `<ContactCards
+                table="board_members">` — ersatte tomma Övrigt-sidan, som är
+                borttagen), Kontakt (/kontakt, EditableText "contact" +
+                `<ContactCards table="contacts">`), LoggaIn (/logga-in),
                 Medlem (/medlem, skyddad, read-only),
                 Admin (/admin, requireAdmin, flikat dashboard)
-  data/         news/events/matches/memberPosts/documents/galleryImages.ts —
+  data/         news/events/matches/memberPosts/documents/galleryImages/
+                contacts (även för board_members)/infoEvents.ts —
                 ENDAST typer (ingen hårdkodad data, allt mot DB + Storage)
   lib/          supabase.ts (klient), fetchTable.ts (typad select-helper,
                 stödjer BARA enkel select+order — `events`-sidan på Home
@@ -107,6 +139,10 @@ supabase/       schema.sql — DB-schema + RLS, körs manuellt i SQL Editor.
                 authenticated, skriv (`for all`) bara admin-e-posten. Blocket
                 är fristående och säkert att köra om (`drop policy if exists`).
                 Seed-rader (`intro`, `contact`) är data och finns INTE i filen.
+                Därefter, också sist och på samma fristående/omkörbara sätt:
+                `board_members` (Styrelse) och `info_events` (Kalender) — läs
+                för anon+authenticated, skriv bara admin-e-posten, ingen
+                seed-data.
 .env / .env.example   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 netlify.toml    build-kommando "npm run build", publish "dist", samma
                 SPA-redirect som public/_redirects (bälte+hängslen)

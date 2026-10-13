@@ -10,6 +10,8 @@
 -- below) — running the whole file again will error on already-existing
 -- tables/policies. Added in Step 4: "matches". Added in Step 12: "events".
 -- Added in Step 17: "site_content" (at the end of the file, safe to re-run).
+-- Added after that, also at the end and safe to re-run: "board_members"
+-- (Styrelse) and "info_events" (Kalender).
 --
 -- Auth model assumed by the policies below:
 --   - One ADMIN account: admin@pkoldboys.se (full write access everywhere)
@@ -190,6 +192,70 @@ create policy "site_content_select_public"
 drop policy if exists "site_content_write_admin" on site_content;
 create policy "site_content_write_admin"
   on site_content for all
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se')
+  with check ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se');
+
+-- ---------------------------------------------------------------------
+-- Added for the Styrelse page (/styrelse): board_members — same card shape
+-- as the Kontakt page's contacts. Self-contained and safe to re-run on its
+-- own: table + RLS + policies (dropped before being re-created).
+-- Seed rows are data, not schema, and are intentionally not included.
+-- ---------------------------------------------------------------------
+
+create table if not exists board_members (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  role text,
+  phone text,
+  email text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table board_members enable row level security;
+
+-- board_members: public read, admin-only write
+drop policy if exists "board_members_select_public" on board_members;
+create policy "board_members_select_public"
+  on board_members for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "board_members_write_admin" on board_members;
+create policy "board_members_write_admin"
+  on board_members for all
+  to authenticated
+  using ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se')
+  with check ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se');
+
+-- ---------------------------------------------------------------------
+-- Added for the Kalender page (/kalender): info_events — free-text events
+-- (no category tags) for the second, independent calendar. Self-contained
+-- and safe to re-run on its own. No seed rows.
+-- ---------------------------------------------------------------------
+
+create table if not exists info_events (
+  id uuid primary key default gen_random_uuid(),
+  event_date date not null,
+  start_time text,
+  title text not null,
+  description text,
+  created_at timestamptz not null default now()
+);
+
+alter table info_events enable row level security;
+
+-- info_events: public read, admin-only write
+drop policy if exists "info_events_select_public" on info_events;
+create policy "info_events_select_public"
+  on info_events for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "info_events_write_admin" on info_events;
+create policy "info_events_write_admin"
+  on info_events for all
   to authenticated
   using ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se')
   with check ((auth.jwt() ->> 'email') = 'admin@pkoldboys.se');
