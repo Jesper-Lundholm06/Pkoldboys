@@ -282,9 +282,8 @@ off-white / 17.4:1 på vitt, danger 6.54:1). Guld klarar inte AA som textfärg �
 - Nyhets-/medlemsinläggskort: bas-`.card` (`p-6`) används rakt av UTAN
   extra padding-override (var `p-8` ett tag — kändes för buffligt/högt,
   ströks). Rubrik `mt-1`, brödtext `mt-2` — kompakt men luftigt.
-- `Tavlingar.tsx` importerar `src/assets/affish.png` (OBS: den stavningen,
-  inte "affisch") direkt som en vanlig statisk `import` — filen finns nu på
-  disk, ingen `import.meta.glob`-fallback behövs längre. Affisch (`max-w-sm`)
+- `Tavlingar.tsx` importerar tävlingsaffischen `src/assets/Kanalslaget_2027.png`
+  direkt som en vanlig statisk `import`. Affisch (`max-w-sm`)
   + "Anmälningslista"-knappen + "Resultat"-länken ligger i vanligt vänster-
   justerat blockflöde, SAMMA mönster som `<h1>` och alla andra sidor —
   en tidigare variant centrerade dem (`flex flex-col items-center`) men det
