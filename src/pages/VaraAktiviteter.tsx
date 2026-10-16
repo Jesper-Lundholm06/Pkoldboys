@@ -30,6 +30,19 @@ export default function VaraAktiviteter() {
       </section>
 
       <section className="mt-10">
+        <h2>Panterbowling</h2>
+        <div className="card">
+          <ul className="flex flex-col gap-2 text-lg">
+            <li>
+              <ExternalLink href="https://gobowling.se/panterbowling/tavlingar/">
+                Panterbowlingens tävlingar
+              </ExternalLink>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="mt-10">
         <h2>Kalender</h2>
         <Calendar />
       </section>
