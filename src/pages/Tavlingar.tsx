@@ -27,6 +27,15 @@ export default function Tavlingar() {
           Resultat
         </ExternalLink>
       </p>
+
+      <section className="mt-10">
+        <h2>Panterbowling</h2>
+        <p className="text-lg">
+          <ExternalLink href="https://gobowling.se/panterbowling/tavlingar/">
+            Panterbowlingens tävlingar
+          </ExternalLink>
+        </p>
+      </section>
     </div>
   )
 }
