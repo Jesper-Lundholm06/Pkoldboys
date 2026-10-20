@@ -7,6 +7,19 @@ export default function Tavlingar() {
     <div>
       <h1>Tävlingar</h1>
 
+      <section className="mb-10 mt-6">
+        <h2>Panterbowling</h2>
+        <div className="card">
+          <ul className="flex flex-col gap-2 text-lg">
+            <li>
+              <ExternalLink href="https://gobowling.se/panterbowling/tavlingar/">
+                Panterbowlingens tävlingar
+              </ExternalLink>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <img
         src={affisch}
         alt="Tävlingsaffisch: Kanalslaget 2027"
@@ -27,19 +40,6 @@ export default function Tavlingar() {
           Resultat
         </ExternalLink>
       </p>
-
-      <section className="mt-10">
-        <h2>Panterbowling</h2>
-        <div className="card">
-          <ul className="flex flex-col gap-2 text-lg">
-            <li>
-              <ExternalLink href="https://gobowling.se/panterbowling/tavlingar/">
-                Panterbowlingens tävlingar
-              </ExternalLink>
-            </li>
-          </ul>
-        </div>
-      </section>
     </div>
   )
 }
