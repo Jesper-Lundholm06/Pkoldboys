@@ -10,8 +10,7 @@ type DocumentFormProps = {
   onUploaded: () => void
 }
 
-// Shared upload form for documents, used both by the admin dashboard's "Dokument" tab
-// and the inline admin controls on the public Dokument page. Upload-only — the
+// Upload form for documents, used by the admin dashboard's "Dokument" tab. Upload-only — the
 // original DocumentsAdmin never supported editing an existing row, only upload +
 // delete, so there is no edit mode here either (delete + re-upload stays the flow).
 export default function DocumentForm({ onUploaded }: DocumentFormProps) {
